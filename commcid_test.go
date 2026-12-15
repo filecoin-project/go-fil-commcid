@@ -404,11 +404,6 @@ func TestMultihashes(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if n := int(commhash.MinPiecePayload) - len(tc.data); n > 0 {
-				// Zero padding within the smallest tree leaves the commitment unchanged
-				_, err = h.Write(make([]byte, n))
-				require.NoError(t, err)
-			}
 			digest, paddedSize, err := h.Digest()
 			if err != nil {
 				t.Fatal(err)
