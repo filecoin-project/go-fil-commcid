@@ -555,3 +555,21 @@ func testMultiHash(code uint64, buf []byte, extra int) multihash.Multihash {
 	copy(newBuf[n:], buf)
 	return multihash.Multihash(newBuf)
 }
+
+func TestPayloadSizeOverflowDetection(t *testing.T) {
+	// 0x0300000000000000 * 128 wraps around uint64 to 0x8000000000000000 which is > size,
+	// bypassing the broken `size*128 < size` overflow check.
+	overflowingSizes := []uint64{
+		0x0300000000000000,
+		0x0500000000000000,
+		1 << 58,
+	}
+	for _, s := range overflowingSizes {
+		if _, _, err := PayloadSizeToV1TreeHeightAndPadding(s); err == nil {
+			t.Fatalf("PayloadSizeToV1TreeHeightAndPadding(0x%x): expected overflow error, got nil", s)
+		}
+		if _, err := payloadsizeToV1TreeHeight(s); err == nil {
+			t.Fatalf("payloadsizeToV1TreeHeight(0x%x): expected overflow error, got nil", s)
+		}
+	}
+}
