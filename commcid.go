@@ -3,6 +3,7 @@
 package commcid
 
 import (
+	"math"
 	"errors"
 	"fmt"
 	"math/bits"
@@ -117,7 +118,7 @@ func fr32PaddedSizeToV1TreeHeight(size uint64) uint8 {
 // size is not a power of 2 after the FR32 padding is applied it will be rounded up to the next one under the assumption
 // that the rest of the tree will be padded out (e.g. with zeros)
 func payloadsizeToV1TreeHeight(size uint64) (uint8, error) {
-	if size*128 < size {
+	if size > math.MaxUint64/128 {
 		return 0, fmt.Errorf("unsupported size: too big")
 	}
 
@@ -135,7 +136,7 @@ func payloadsizeToV1TreeHeight(size uint64) (uint8, error) {
 // under the assumption that the rest of the tree will be padded out (e.g. with zeros). The amount of data padding that
 // is needed to be applied is returned alongside the tree height.
 func PayloadSizeToV1TreeHeightAndPadding(dataSize uint64) (uint8, uint64, error) {
-	if dataSize*128 < dataSize {
+	if dataSize > math.MaxUint64/128 {
 		return 0, 0, fmt.Errorf("unsupported size: too big")
 	}
 
